@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مقرأة العشر — القراءات العشر الصغرى والكبرى</title>
+  <style>
+    :root {
+      --primary: #0f4c3a;
+      --primary-light: #1b6b53;
+      --gold: #9a6b1f;
+      --gold-soft: rgba(197, 160, 89, 0.18);
+      --bg: #f6f4ee;
+      --card: #ffffff;
+      --text: #1f2925;
+      --muted: #5b6360;
+      --border: rgba(15, 76, 58, 0.18);
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+
+    .path-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .path-switch button {
+      border: 0;
+      background: transparent;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .path-switch button.active {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    /* Sync Bar */
+    .sync-bar {
+      max-width: 960px;
+      margin: 10px auto 0;
+      padding: 8px 12px;
+      background: #eef3f1;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sync-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .sync-dot.is-idle { background: #9ca3af; }
+    .sync-dot.is-ok { background: var(--ok); }
+    .sync-dot.is-loading { background: var(--warn); }
+    .sync-dot.is-err { background: var(--err); }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 76, 58, 0.12);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sync-time {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .sync-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sync-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .sync-btn.is-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    /* Main Container */
+    main.container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 14px 80px;
+    }
+
+    /* Navigation Tabs */
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    nav.tabs button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    nav.tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel.active { display: block; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .controls-row select,
+    .controls-row input {
+      flex: 1;
+      min-width: 140px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .surah-banner {
+      background: var(--gold-soft);
+      border: 1px solid rgba(154, 107, 31, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .surah-banner h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .surah-banner span {
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .mushaf-box {
+      background: #fdfcf7;
+      border: 1px solid rgba(154, 107, 31, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 180px;
+      font-size: 1.15rem;
+      line-height: 2.1;
+    }
+
+    .empty-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .farsh-card {
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      font-size: 0.88rem;
+    }
+
+    .farsh-card .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .status-tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .status-tag.verified { background: #dcfce7; color: #166534; }
+    .status-tag.reviewed { background: #dbeafe; color: #1e40af; }
+    .status-tag.draft { background: #fef3c7; color: #92400e; }
+
+    /* A/B Review Card */
+    .ab-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #fbfaf6;
+      border: 1px solid rgba(15, 76, 58, 0.22);
+    }
+
+    .ab-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ab-title {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .ab-meta {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .ab-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: var(--gold-soft);
+      color: var(--gold);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .ab-tracks, .ab-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ab-btn {
+      min-height: 40px;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .ab-btn.is-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .ab-btn.is-gold {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .ab-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ab-notes-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ab-label {
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .ab-select {
+      flex: 1;
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .ab-textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+
+    .list-item {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 10px 0;
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .list-item h4 { margin: 0 0 4px; color: var(--primary); font-size: 0.95rem; }
+    .list-item p { margin: 0; font-size: 0.86rem; color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <h1>مقرأة العشر</h1>
+        <span>المرجع التفاعلي للقراءات العشر الصغرى والكبرى</span>
+      </div>
+      <div class="path-switch" role="group" aria-label="اختيار المسار">
+        <button id="path-minor" type="button" class="active" onclick="setPath('minor')">الصغرى</button>
+        <button id="path-major" type="button" onclick="setPath('major')">الكبرى</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="sheet-sync-bar" class="sync-bar" dir="rtl" aria-live="polite">
+    <div class="sync-info">
+      <span id="sheet-sync-dot" class="sync-dot is-idle" aria-hidden="true"></span>
+      <span id="sheet-sync-text">Google Sheets: غير مربوط</span>
+      <span id="surah-verified-count" class="sync-badge" title="المواضع الموثقة في السورة الحالية">
+        السورة: 0 موضع موثق
+      </span>
+      <span id="sheet-sync-time" class="sync-time"></span>
+    </div>
+    <div class="sync-actions">
+      <button id="sheet-refresh-btn" type="button" class="sync-btn" onclick="handleManualSheetSync()">تحديث</button>
+      <button type="button" class="sync-btn is-secondary" onclick="promptSheetUrlAndSync()">الرابط</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <nav class="tabs" aria-label="التبويبات الرئيسية">
+      <button type="button" class="active" data-tab="mushaf" onclick="switchTab('mushaf')">المصحف</button>
+      <button type="button" data-tab="usul" onclick="switchTab('usul')">الأصول</button>
+      <button type="button" data-tab="mutun" onclick="switchTab('mutun')">المتون</button>
+      <button type="button" data-tab="tahreerat" onclick="switchTab('tahreerat')">التحريرات</button>
+      <button type="button" data-tab="maqraa" onclick="switchTab('maqraa')">المقرأة</button>
+    </nav>
+
+    <!-- Mushaf Tab -->
+    <section id="tab-mushaf" class="panel active">
+      <div class="controls-row">
+        <select id="surah-select" aria-label="اختر السورة" onchange="onSurahChange(this.value)"></select>
+        <select id="qari-select" aria-label="اختر القارئ أو الراوي" onchange="onQariChange()">
+          <option value="all">جميع القراء العشرة</option>
+          <option value="nafi_qalun">نافع — قالون</option>
+          <option value="nafi_warsh">نافع — ورش</option>
+          <option value="ibn_kathir">ابن كثير</option>
+          <option value="abu_amr">أبو عمرو البصري</option>
+          <option value="abu_amr_susi">أبو عمرو — السوسي</option>
+          <option value="asim_hafs">عاصم — حفص</option>
+          <option value="hamza_kisai">حمزة والكسائي</option>
+        </select>
+      </div>
+
+      <div class="surah-banner">
+        <h2 id="current-surah-title">سورة الفاتحة</h2>
+        <span id="current-surah-meta">رقم 1 — 7 آيات</span>
+      </div>
+
+      <div id="mushaf-farsh-list" class="mushaf-box"></div>
+    </section>
+
+    <!-- Usul Tab -->
+    <section id="tab-usul" class="panel">
+      <div class="list-item">
+        <h4>البسملة والاستعاذة</h4>
+        <p>ضبط أوجه الوصل والفصل بين السور لكل قارئ وفق المسار المختار (الصغرى من الشاطبية والدرة، أو الكبرى من طيبة النشر).</p>
+      </div>
+      <div class="list-item">
+        <h4>ميم الجمع وهاء الكناية</h4>
+        <p>الصلة والإسكان والتوسط والمد بحسب الرواية والطريق، مع مراعاة عدم التلفيق بين الأوجه غير المحررة.</p>
+      </div>
+      <div class="list-item">
+        <h4>المد والقصر والهمزات</h4>
+        <p>تحقيق مراتب المد المتصل والمنفصل والبدل واللين المهموز، وأحكام الهمز المفرد والهمزتين من كلمة أو كلمتين.</p>
+      </div>
+      <div class="list-item">
+        <h4>الفتح والإمالة والتقليل</h4>
+        <p>تمييز ذوات الياء وذوات الراء والألفات الممالة بين القراء مع ربطها بالتحريرات المعتمدة.</p>
+      </div>
+    </section>
+
+    <!-- Mutun Tab -->
+    <section id="tab-mutun" class="panel">
+      <div class="list-item">
+        <h4>متن الشاطبية (حرز الأماني)</h4>
+        <p>المرجع المنظوم للقراءات السبع في طريق الصغرى، تُعرض شواهده الموثقة بعد مراجعة اللجنة العلمية.</p>
+      </div>
+      <div class="list-item">
+        <h4>متن الدرة المضية</h4>
+        <p>تتمة القراءات الثلاث المتممة للعشر الصغرى (أبو جعفر، يعقوب، خلف العاشر).</p>
+      </div>
+      <div class="list-item">
+        <h4>طيبة النشر</h4>
+        <p>المرجع الأصيل للقراءات العشر الكبرى بجميع طرقها المحررة في المسار المتقدم.</p>
+      </div>
+    </section>
+
+    <!-- Tahreerat Tab -->
+    <section id="tab-tahreerat" class="panel">
+      <div class="list-item">
+        <h4>قاعدة منع التلفيق</h4>
+        <p>يجب الالتزام بوجه واحد متناسق في الآية أو السورة وفق ما يقرره أهل التحرير في الشاطبية والدرة وطيبة النشر.</p>
+      </div>
+      <div class="list-item">
+        <h4>حالة التحقق من البيانات</h4>
+        <p>في النسخة العامة، يتم فلترة جدول Google Sheets على <code>status = verified</code> حتى لا تظهر المسودات للقرّاء قبل اعتمادها من مقرئ مجاز.</p>
+      </div>
+    </section>
+
+    <!-- Maqraa Tab -->
+    <section id="tab-maqraa" class="panel">
+      <div class="controls-row">
+        <button id="btn-rec-start" type="button" class="ab-btn" onclick="startRecording()">🎙 بدء التسجيل</button>
+        <button id="btn-rec-stop" type="button" class="ab-btn is-outline" onclick="stopRecording()" disabled>⏹ إيقاف</button>
+      </div>
+
+      <section id="ab-review-card" class="ab-card" dir="rtl" aria-label="مقارنة وبطاقة تصحيح التلاوة">
+        <div class="ab-header">
+          <div>
+            <h3 class="ab-title">مقارنة A/B وبطاقة التصحيح</h3>
+            <p id="ab-context-meta" class="ab-meta">السورة 1:1 — الصغرى / جميع القراء</p>
+          </div>
+          <span id="ab-status-pill" class="ab-pill">بانتظار تسجيل</span>
+        </div>
+
+        <div class="ab-tracks">
+          <button id="btn-play-sheikh" type="button" class="ab-btn" onclick="toggleTrack('sheikh')">▶ صوت الشيخ (A)</button>
+          <button id="btn-play-student" type="button" class="ab-btn is-outline" onclick="toggleTrack('student')" disabled>▶ تلاوتي (B)</button>
+          <button id="btn-mark-ts" type="button" class="ab-btn is-gold" onclick="captureTimestamp()" disabled>⏱ علامة ملاحظة</button>
+        </div>
+
+        <div class="ab-notes-row">
+          <label for="ab-issue-type" class="ab-label">تصنيف الملاحظة:</label>
+          <select id="ab-issue-type" class="ab-select" onchange="refreshReviewCardPreview()">
+            <option value="تحرير / منع تلفيق">تحرير / منع تلفيق</option>
+            <option value="أصل / قاعدة">أصل / قاعدة</option>
+            <option value="فرش حروف">فرش حروف</option>
+            <option value="لحن جلي / ضبط">لحن جلي / ضبط</option>
+            <option value="إعادة مقطع">إعادة مقطع</option>
+          </select>
+        </div>
+
+        <textarea id="ab-note-preview" class="ab-textarea" rows="6" readonly></textarea>
+
+        <div class="ab-actions">
+          <button type="button" class="ab-btn" onclick="copyReviewCard()">نسخ البطاقة</button>
+          <button type="button" class="ab-btn is-outline" onclick="shareReviewCardWhatsApp()">إرسال عبر واتساب</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const SURAHS = [
+      [1,"الفاتحة",7],[2,"البقرة",286],[3,"آل عمران",200],[4,"النساء",176],[5,"المائدة",120],[6,"الأنعام",165],
+      [7,"الأعراف",206],[8,"الأنفال",75],[9,"التوبة",129],[10,"يونس",109],[11,"هود",123],[12,"يوسف",111],
+      [13,"الرعد",43],[14,"إبراهيم",52],[15,"الحجر",99],[16,"النحل",128],[17,"الإسراء",111],[18,"الكهف",110],
+      [19,"مريم",98],[20,"طه",135],[21,"الأنبياء",112],[22,"الحج",78],[23,"المؤمنون",118],[24,"النور",64],
+      [25,"الفرقان",77],[26,"الشعراء",227],[27,"النمل",93],[28,"القصص",88],[29,"العنكبوت",69],[30,"الروم",60],
+      [31,"لقمان",34],[32,"السجدة",30],[33,"الأحزاب",73],[34,"سبأ",54],[35,"فاطر",45],[36,"يس",83],
+      [37,"الصافات",182],[38,"ص",88],[39,"الزمر",75],[40,"غافر",85],[41,"فصلت",54],[42,"الشورى",53],
+      [43,"الزخرف",89],[44,"الدخان",59],[45,"الجاثية",37],[46,"الأحقاف",35],[47,"محمد",38],[48,"الفتح",29],
+      [49,"الحجرات",18],[50,"ق",45],[51,"الذاريات",60],[52,"الطور",49],[53,"النجم",62],[54,"القمر",55],
+      [55,"الرحمن",78],[56,"الواقعة",96],[57,"الحديد",29],[58,"المجادلة",22],[59,"الحشر",24],[60,"الممتحنة",13],
+      [61,"الصف",14],[62,"الجمعة",11],[63,"المنافقون",11],[64,"التغابن",18],[65,"الطلاق",12],[66,"التحريم",12],
+      [67,"الملك",30],[68,"القلم",52],[69,"الحاقة",52],[70,"المعارج",44],[71,"نوح",28],[72,"الجن",28],
+      [73,"المزمل",20],[74,"المدثر",56],[75,"القيامة",40],[76,"الإنسان",31],[77,"المرسلات",50],[78,"النبأ",40],
+      [79,"النازعات",46],[80,"عبس",42],[81,"التكوير",29],[82,"الانفطار",19],[83,"المطففين",36],[84,"الانشقاق",25],
+      [85,"البروج",22],[86,"الطارق",17],[87,"الأعلى",19],[88,"الغاشية",26],[89,"الفجر",30],[90,"البلد",20],
+      [91,"الشمس",15],[92,"الليل",21],[93,"الضحى",11],[94,"الشرح",8],[95,"التين",8],[96,"العلق",19],
+      [97,"القدر",5],[98,"البينة",8],[99,"الزلزلة",8],[100,"العاديات",11],[101,"القارعة",11],[102,"التكاثر",8],
+      [103,"العصر",3],[104,"الهمزة",9],[105,"الفيل",5],[106,"قريش",4],[107,"الماعون",7],[108,"الكوثر",3],
+      [109,"الكافرون",6],[110,"النصر",3],[111,"المسد",5],[112,"الإخلاص",4],[113,"الفلق",5],[114,"الناس",6]
+    ];
+
+    window.MAQRAA_DB = { farshBySurah: {} };
+    window.currentSurahId = 1;
+    window.currentPath = 'minor';
+
+    const STORAGE_KEY_URL = 'maqraa_sheet_webapp_url';
+    const STORAGE_KEY_CACHE = 'maqraa_farsh_cache_v1';
+
+    function setSyncStatus(state, text, timeText) {
+      const dot = document.getElementById('sheet-sync-dot');
+      const label = document.getElementById('sheet-sync-text');
+      const timeEl = document.getElementById('sheet-sync-time');
+      if (dot) dot.className = 'sync-dot is-' + state;
+      if (label) label.textContent = text;
+      if (timeEl && typeof timeText === 'string') timeEl.textContent = timeText;
+    }
+
+    function getSurahPositionsStats(surahId) {
+      const surahMap = (window.MAQRAA_DB.farshBySurah || {})[String(surahId || '')] || {};
+      let total = 0, verified = 0;
+      Object.keys(surahMap).forEach((ayahKey) => {
+        const ayahMap = surahMap[ayahKey] || {};
+        Object.keys(ayahMap).forEach((wordKey) => {
+          const entry = ayahMap[wordKey];
+          if (!entry || typeof entry !== 'object') return;
+          total++;
+          const st = String(entry.status || '').trim().toLowerCase();
+          if (st === 'verified' || st === 'معتمد') verified++;
+        });
+      });
+      return { total, verified };
+    }
+
+    function updateSurahVerifiedCount(surahId) {
+      const badge = document.getElementById('surah-verified-count');
+      if (!badge) return;
+      const activeSurah = surahId ?? window.currentSurahId ?? 1;
+      const { total, verified } = getSurahPositionsStats(activeSurah);
+      if (total === 0) {
+        badge.textContent = 'السورة: 0 موضع موثق';
+        badge.title = 'لا توجد مواضع مسجلة لهذه السورة بعد';
+        return;
+      }
+      badge.textContent = verified > 0 ? `موثق: ${verified} / ${total}` : `مسجل: ${total} (غير مراجع)`;
+      badge.title = `المواضع المعتمدة (verified): ${verified} من إجمالي ${total} في السورة`;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('nav.tabs button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('main .panel').forEach((p) => {
+        p.classList.toggle('active', p.id === 'tab-' + tabId);
+      });
+    }
+
+    function setPath(path) {
+      window.currentPath = path;
+      document.getElementById('path-minor')?.classList.toggle('active', path === 'minor');
+      document.getElementById('path-major')?.classList.toggle('active', path === 'major');
+      renderCurrentSurah();
+      updateReviewContext({ pathLabel: path === 'minor' ? 'الصغرى' : 'الكبرى' });
+    }
+
+    function populateSurahSelect() {
+      const sel = document.getElementById('surah-select');
+      if (!sel) return;
+      sel.innerHTML = SURAHS.map(([id, name, ayahs]) =>
+        `<option value="${id}">${id}. سورة ${name} (${ayahs} آية)</option>`
+      ).join('');
+    }
+
+    function onSurahChange(val) {
+      window.currentSurahId = Number(val) || 1;
+      renderCurrentSurah();
+      updateReviewContext({ surah: window.currentSurahId, ayah: 1, wordIndex: null });
+    }
+
+    function onQariChange() {
+      const sel = document.getElementById('qari-select');
+      const label = sel?.options[sel.selectedIndex]?.text || 'جميع القراء';
+      renderCurrentSurah();
+      updateReviewContext({ qariLabel: label });
+    }
+
+    function renderCurrentSurah() {
+      const surahId = window.currentSurahId;
+      const meta = SURAHS.find((s) => s[0] === surahId) || SURAHS[0];
+      document.getElementById('current-surah-title').textContent = `سورة ${meta[1]}`;
+      document.getElementById('current-surah-meta').textContent = `رقم ${meta[0]} — ${meta[2]} آية`;
+
+      updateSurahVerifiedCount(surahId);
+
+      const container = document.getElementById('mushaf-farsh-list');
+      if (!container) return;
+
+      const surahMap = (window.MAQRAA_DB.farshBySurah || {})[String(surahId)] || {};
+      const selectedQari = document.getElementById('qari-select')?.value || 'all';
+      const items = [];
+
+      Object.keys(surahMap).sort((a, b) => Number(a) - Number(b)).forEach((ayahKey) => {
+        const ayahMap = surahMap[ayahKey] || {};
+        Object.keys(ayahMap).sort((a, b) => Number(a) - Number(b)).forEach((wordKey) => {
+          const entry = ayahMap[wordKey];
+          if (!entry) return;
+          if (selectedQari !== 'all' && entry.qari_id !== 'all' && entry.qari_id !== selectedQari) return;
+          items.push({ ayah: ayahKey, wordIndex: wordKey, ...entry });
+        });
+      });
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-note">لا توجد مواضع مزامَنة لهذه السورة حالياً.<br/>اربط جدول Google Sheets عبر زر <strong>الرابط</strong> ثم اضغط <strong>تحديث</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((it) => {
+        const ruling = window.currentPath === 'minor' ? (it.ruling_minor || '—') : (it.ruling_major || '—');
+        const st = ['verified', 'reviewed', 'draft'].includes(it.status) ? it.status : 'draft';
+        return `
+          <div class="farsh-card" onclick='selectPositionForReview(${JSON.stringify(surahId)}, ${JSON.stringify(it.ayah)}, ${JSON.stringify(it.wordIndex)}, ${JSON.stringify(it.tahreer || "")})'>
+            <div class="head">
+              <span>آية ${it.ayah} — ${it.word_display || ('كلمة #' + it.wordIndex)}</span>
+              <span class="status-tag ${st}">${st}</span>
+            </div>
+            <div><strong>الحكم (${window.currentPath === 'minor' ? 'الصغرى' : 'الكبرى'}):</strong> ${ruling}</div>
+            ${it.tahreer ? `<div><strong>التحرير:</strong> ${it.tahreer}</div>` : ''}
+            ${it.evidence ? `<div><strong>الشاهد:</strong> ${it.evidence}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPositionForReview(surah, ayah, wordIndex, tahreerNote) {
+      updateReviewContext({ surah, ayah, wordIndex, tahreerNote });
+      switchTab('maqraa');
+    }
+
+    async function syncFromSheet(url) {
+      if (!url) {
+        setSyncStatus('idle', 'Google Sheets: غير مربوط', '');
+        return;
+      }
+      setSyncStatus('loading', 'جارٍ المزامنة...', '');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}status=verified`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'استجابة غير صالحة');
+
+        window.MAQRAA_DB.farshBySurah = data.farshBySurah || {};
+        localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify({
+          updated_at: data.updated_at || new Date().toISOString(),
+          farshBySurah: window.MAQRAA_DB.farshBySurah
+        }));
+
+        const nowLabel = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('ok', `Google Sheets: متزامن (${data.count || 0})`, nowLabel);
+        renderCurrentSurah();
+      } catch (err) {
+        setSyncStatus('err', 'تعذرت المزامنة (يُعرض الكاش)', '');
+      }
+    }
+
+    function promptSheetUrlAndSync() {
+      const current = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const input = prompt('الصق رابط Web App (exec) الخاص بـ Google Apps Script:', current);
+      if (input === null) return;
+      const trimmed = input.trim();
+      if (!trimmed) {
+        localStorage.removeItem(STORAGE_KEY_URL);
+        setSyncStatus('idle', 'Google Sheets: غير مربوط', '');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_URL, trimmed);
+      syncFromSheet(trimmed);
+    }
+
+    function handleManualSheetSync() {
+      const url = localStorage.getItem(STORAGE_KEY_URL);
+      if (!url) {
+        promptSheetUrlAndSync();
+        return;
+      }
+      syncFromSheet(url);
+    }
+
+    /* A/B Recording & Review Card */
+    let mediaRecorder = null;
+    let recChunks = [];
+    const AB_STATE = {
+      sheikhAudio: new Audio(),
+      studentAudio: new Audio(),
+      studentUrl: null,
+      activeTrack: null,
+      markedTimestamps: [],
+      context: { surah: 1, ayah: 1, wordIndex: null, pathLabel: 'الصغرى', qariLabel: 'جميع القراء', tahreerNote: '' }
+    };
+
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('المتصفح لا يدعم التسجيل الصوتي مباشرة.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recChunks, { type: 'audio/webm' });
+          attachStudentRecordingBlob(blob);
+          stream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+        document.getElementById('btn-rec-start').disabled = true;
+        document.getElementById('btn-rec-stop').disabled = false;
+        document.getElementById('ab-status-pill').textContent = 'جارٍ التسجيل...';
+      } catch (e) {
+        alert('يرجى السماح بالوصول إلى الميكروفون.');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      document.getElementById('btn-rec-start').disabled = false;
+      document.getElementById('btn-rec-stop').disabled = true;
+    }
+
+    function attachStudentRecordingBlob(blob) {
+      if (AB_STATE.studentUrl) URL.revokeObjectURL(AB_STATE.studentUrl);
+      AB_STATE.studentUrl = URL.createObjectURL(blob);
+      AB_STATE.studentAudio.src = AB_STATE.studentUrl;
+      AB_STATE.markedTimestamps = [];
+      document.getElementById('btn-play-student').disabled = false;
+      document.getElementById('btn-mark-ts').disabled = false;
+      document.getElementById('ab-status-pill').textContent = 'جاهز للمقارنة';
+      refreshReviewCardPreview();
+    }
+
+    function toggleTrack(track) {
+      const isSheikh = track === 'sheikh';
+      const target = isSheikh ? AB_STATE.sheikhAudio : AB_STATE.studentAudio;
+      const other = isSheikh ? AB_STATE.studentAudio : AB_STATE.sheikhAudio;
+      if (!target.src) {
+        alert(isSheikh ? 'لا يوجد مقطع مرجعي للشيخ محمّل حالياً.' : 'سجّل تلاوتك أولاً لتفعيل المقارنة.');
+        return;
+      }
+      if (AB_STATE.activeTrack === track && !target.paused) {
+        target.pause();
+        AB_STATE.activeTrack = null;
+        return;
+      }
+      other.pause();
+      target.currentTime = 0;
+      target.play().catch(() => {});
+      AB_STATE.activeTrack = track;
+    }
+
+    function captureTimestamp() {
+      const t = Number(AB_STATE.studentAudio.currentTime || 0).toFixed(1) + 'ث';
+      if (!AB_STATE.markedTimestamps.includes(t)) AB_STATE.markedTimestamps.push(t);
+      refreshReviewCardPreview();
+    }
+
+    function updateReviewContext(partial) {
+      AB_STATE.context = { ...AB_STATE.context, ...partial };
+      const meta = document.getElementById('ab-context-meta');
+      if (meta) {
+        const w = AB_STATE.context.wordIndex !== null ? ` (كلمة ${AB_STATE.context.wordIndex})` : '';
+        meta.textContent = `السورة ${AB_STATE.context.surah}:${AB_STATE.context.ayah}${w} — ${AB_STATE.context.pathLabel} / ${AB_STATE.context.qariLabel}`;
+      }
+      refreshReviewCardPreview();
+    }
+
+    function refreshReviewCardPreview() {
+      const issue = document.getElementById('ab-issue-type')?.value || 'تحرير / منع تلفيق';
+      const ts = AB_STATE.markedTimestamps.length ? AB_STATE.markedTimestamps.join('، ') : 'كامل المقطع';
+      const lines = [
+        'مقرأة العشر — بطاقة تصحيح تلاوة (A/B)',
+        `الموضع: سورة ${AB_STATE.context.surah}، آية ${AB_STATE.context.ayah}` + (AB_STATE.context.wordIndex !== null ? `، كلمة #${AB_STATE.context.wordIndex}` : ''),
+        `المسار والراوي: ${AB_STATE.context.pathLabel} — ${AB_STATE.context.qariLabel}`,
+        `التصنيف: ${issue}`,
+        `علامات الملاحظة: ${ts}`,
+        AB_STATE.context.tahreerNote ? `تنبيه تحرير: ${AB_STATE.context.tahreerNote}` : 'تنبيه تحرير: —',
+        'الحالة: بانتظار تصحيح مقرئ مجاز'
+      ];
+      const area = document.getElementById('ab-note-preview');
+      if (area) area.value = lines.join('\n');
+    }
+
+    async function copyReviewCard() {
+      const text = document.getElementById('ab-note-preview')?.value || '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('تم نسخ بطاقة التصحيح.');
+      } catch (_) {
+        const area = document.getElementById('ab-note-preview');
+        area?.select();
+        document.execCommand('copy');
+        alert('تم نسخ البطاقة.');
+      }
+    }
+
+    function shareReviewCardWhatsApp() {
+      const text = document.getElementById('ab-note-preview')?.value || '';
+      if (!text) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateSurahSelect();
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE) || 'null');
+        if (cached && cached.farshBySurah) {
+          window.MAQRAA_DB.farshBySurah = cached.farshBySurah;
+        }
+      } catch (_) {}
+      renderCurrentSurah();
+      refreshReviewCardPreview();
+      const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
+      if (savedUrl) syncFromSheet(savedUrl);
+    });
+  </script>
+</body>
+</html>
